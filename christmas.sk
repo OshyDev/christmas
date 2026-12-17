@@ -1,10 +1,12 @@
 # Christmas event script by OshyDev
 # Permission: oshychrist.allow
-# Requires Skript and LuckPerms (or another permissions plugin).
+# Install in plugins/Skript/scripts/christmas.sk
 
 command christmas:
-    permission: oshychrist.allow
+    executable by: players
     trigger:
+        if player doesn't have permission "oshychrist.allow":
+            stop
         set weather in player's world to storm
         broadcast ""
         broadcast "&b&l❄ &f&lCHRISTMAS EVENT &b&l❄"
@@ -13,5 +15,8 @@ command christmas:
         broadcast "&b&l❄ &fSnow is falling across the world! &b&l❄"
         broadcast ""
         play sound "entity.experience_orb.pickup" at all players
+        loop all players:
+            if world of loop-player is player's world:
+                play 80 snowflake particles at loop-player
         send "&aYou started the Christmas event!" to player
         send "&7Thanks for using my script, &bOshyDev&7!" to console
