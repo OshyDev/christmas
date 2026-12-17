@@ -31,6 +31,30 @@ command christmas [<text>]:
             broadcast "&7Event hosted by &fOshyDev"
             play sound "entity.experience_orb.pickup" at all players
 
+            # Spawn Santa and his reindeer above the host.
+            set {_sleigh} to location of player
+            add 15 to y-coordinate of {_sleigh}
+            spawn an armor stand at {_sleigh}
+            set {_santa} to last spawned entity
+            set name of {_santa} to "&c&lSanta Claus"
+            set name of {_santa} visible
+            set gravity of {_santa} to false
+            equip {_santa} with leather helmet, leather chestplate, leather leggings and leather boots
+            set helmet of {_santa} to leather helmet colored red
+            set chestplate of {_santa} to leather chestplate colored red
+
+            loop 4 times:
+                set {_deerSpot} to {_sleigh}
+                subtract 2 from z-coordinate of {_deerSpot}
+                add loop-number to x-coordinate of {_deerSpot}
+                spawn a reindeer at {_deerSpot}
+                set name of last spawned entity to "&6&lSanta's Reindeer"
+                set name of last spawned entity visible
+                set gravity of last spawned entity to false
+
+            broadcast "&cSanta Claus: &fHo ho ho!"
+            broadcast "&fHost: &bHello Santa Claus! Do you have any gifts?"
+
             while {christmas.active} is true:
                 loop all players:
                     if world of loop-player is {christmas.world}:
@@ -39,10 +63,29 @@ command christmas [<text>]:
                             set {_z} to random number between -12 and 12
                             set {_spot} to location of loop-player
                             add {_x} to x-coordinate of {_spot}
-                            add 8 to y-coordinate of {_spot}
+                            add 10 to y-coordinate of {_spot}
                             add {_z} to z-coordinate of {_spot}
                             play 8 snowflake particles at {_spot}
-                wait 1 second
+
+                        if chance of 50%:
+                            give 8 coal to loop-player
+                            send "&cSanta Claus: &fHo ho ho! Here's some coal!" to loop-player
+                        else:
+                            if chance of 1%:
+                                give 1 netherite ingot to loop-player
+                                send "&cSanta Claus: &fHo ho ho! A very rare netherite gift!" to loop-player
+                            else:
+                                set {_gift} to random integer between 1 and 4
+                                if {_gift} is 1:
+                                    give 4 snowballs to loop-player
+                                else if {_gift} is 2:
+                                    give 2 golden apples to loop-player
+                                else if {_gift} is 3:
+                                    give 5 diamonds to loop-player
+                                else:
+                                    give 3 emeralds to loop-player
+                                send "&cSanta Claus: &fHo ho ho! Enjoy your Christmas gift!" to loop-player
+                wait 60 seconds
             stop
 
         if arg-1 is "stop":
