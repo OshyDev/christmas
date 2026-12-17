@@ -1,11 +1,21 @@
 # Christmas event script by OshyDev
+# Author: OshyDev
 # Permission: oshychrist.allow
 # Install in plugins/Skript/scripts/christmas.sk
 
-command christmas <text>:
+command christmas [<text>]:
     executable by: players
     trigger:
         if player doesn't have permission "oshychrist.allow":
+            stop
+        if arg-1 is not set:
+            send "&b&l❄ &fChristmas Event &b&l❄" to player
+            send "&7Author: &bOshyDev" to player
+            if {christmas.active} is true:
+                send "&aStatus: Active" to player
+            else:
+                send "&cStatus: Stopped" to player
+            send "&eUse &f/christmas start &eto start or &f/christmas stop &eto stop the event." to player
             stop
         if arg-1 is "start":
             if {christmas.active} is true:
@@ -26,7 +36,6 @@ command christmas <text>:
                     if world of loop-player is {christmas.world}:
                         play 80 snowflake particles at loop-player
                 wait 1 second
-            send "&aThe Christmas event has stopped." to player
             stop
         if arg-1 is "stop":
             if {christmas.active} is not true:
@@ -36,7 +45,7 @@ command christmas <text>:
             delete {christmas.world}
             broadcast "&cThe Christmas event has been stopped by &b%player%&c."
             stop
-        send "&eUsage: &f/christmas <start|stop>"
+        send "&eUsage: &f/christmas [start|stop]" to player
 
 on join:
     if {christmas.active} is true:
