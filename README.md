@@ -10,7 +10,7 @@ Commands
 ``/christmas start`` Will start the event.
 ``/christmas stop`` will stop the event.
 
-Last updated ``4:07 PM 12/17/26``
+Last updated ``4:39 PM 12/17/26``
 
 
 **CREDITS**
