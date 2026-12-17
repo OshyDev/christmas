@@ -51,6 +51,11 @@ command christmas [<text>] [<text>]:
             set {christmas.active} to true
             set {christmas.world} to player's world
             set weather in player's world to storm
+            execute console command "scoreboard objectives add oshychrist dummy &bChristmas Event"
+            execute console command "scoreboard objectives setdisplay sidebar oshychrist"
+            execute console command "scoreboard players set \"&c&lCHRISTMAS EVENT\" oshychrist 3"
+            execute console command "scoreboard players set \"&fSanta visits 20 min/hour\" oshychrist 2"
+            execute console command "scoreboard players set \"&aSanta is flying!\" oshychrist 1"
 
             broadcast "&b&lCHRISTMAS EVENT"
             broadcast "&fSanta Claus is coming to the city!"
@@ -118,6 +123,8 @@ command christmas [<text>] [<text>]:
             set name of {_sleighCart} visible
             set gravity of {_sleighCart} to false
             add {_sleighCart} to {christmas.entities::*}
+            if {_santa} is set:
+                make {_santa} ride {_sleighCart}
 
             broadcast "&cSanta Claus: &fHo ho ho!"
             broadcast "&fHost: &bHello Santa Claus! Do you have any gifts?"
@@ -143,7 +150,8 @@ command christmas [<text>] [<text>]:
                                 give 3 emeralds to loop-player
                             send "&cSanta Claus: &fHo ho ho! Enjoy your Christmas gift!" to loop-player
 
-            # Keep the whole sleigh team flying until the event is stopped.
+            # Fly for 20 minutes, then hide for 40 minutes before the next flight.
+            set {_flightSeconds} to 0
             while {christmas.active} is true:
                 set {_flight} to {_sleigh}
                 loop 20 times:
@@ -151,9 +159,7 @@ command christmas [<text>] [<text>]:
                         stop loop
                     add 2 to x-coordinate of {_flight}
                     set {_santaFlight} to {_flight}
-                    add 1 to y-coordinate of {_santaFlight}
-                    if {_santa} is set:
-                        teleport {_santa} to {_santaFlight}
+                    add 0.3 to y-coordinate of {_santaFlight}
                     teleport {_sleighCart} to {_flight}
                     if {christmas.npcPlugin} is "citizens":
                         execute player command "citizens:npc moveto %x-coordinate of {_santaFlight}% %y-coordinate of {_santaFlight}% %z-coordinate of {_santaFlight}% %name of world of {_santaFlight}%"
@@ -177,9 +183,7 @@ command christmas [<text>] [<text>]:
                         stop loop
                     subtract 2 from x-coordinate of {_flight}
                     set {_santaFlight} to {_flight}
-                    add 1 to y-coordinate of {_santaFlight}
-                    if {_santa} is set:
-                        teleport {_santa} to {_santaFlight}
+                    add 0.3 to y-coordinate of {_santaFlight}
                     teleport {_sleighCart} to {_flight}
                     if {christmas.npcPlugin} is "citizens":
                         execute player command "citizens:npc moveto %x-coordinate of {_santaFlight}% %y-coordinate of {_santaFlight}% %z-coordinate of {_santaFlight}% %name of world of {_santaFlight}%"
@@ -197,6 +201,32 @@ command christmas [<text>] [<text>]:
                     play 8 snowflake particles at {_flight}
                     wait 10 ticks
 
+                add 20 to {_flightSeconds}
+                if {_flightSeconds} >= 1200:
+                    execute console command "scoreboard players reset \"&aSanta is flying!\" oshychrist"
+                    execute console command "scoreboard players set \"&cSanta returns in 40 min\" oshychrist 1"
+                    set weather in {christmas.world} to clear
+                    set {_hiddenSpot} to {_sleigh}
+                    subtract 200 from y-coordinate of {_hiddenSpot}
+                    teleport {_sleighCart} to {_hiddenSpot}
+                    loop {christmas.reindeer::*}:
+                        teleport loop-value to {_hiddenSpot}
+                    if {christmas.npcPlugin} is "citizens":
+                        execute player command "citizens:npc moveto %x-coordinate of {_hiddenSpot}% %y-coordinate of {_hiddenSpot}% %z-coordinate of {_hiddenSpot}% %name of world of {_hiddenSpot}%"
+                    else if {christmas.npcPlugin} is "fancynpcs":
+                        execute console command "fancynpcs:npc move_to OshyChristmasSanta %x-coordinate of {_hiddenSpot}% %y-coordinate of {_hiddenSpot}% %z-coordinate of {_hiddenSpot}% %name of world of {_hiddenSpot}%"
+                    else if {christmas.npcPlugin} is "znpcs":
+                        execute console command "znpcsplus:npc setlocation oshychristmassanta %x-coordinate of {_hiddenSpot}% %y-coordinate of {_hiddenSpot}% %z-coordinate of {_hiddenSpot}%"
+                    loop 40 times:
+                        if {christmas.active} is not true:
+                            stop loop
+                        wait 1 minute
+                    set {_flightSeconds} to 0
+                    if {christmas.active} is true:
+                        set weather in {christmas.world} to storm
+                        execute console command "scoreboard players reset \"&cSanta returns in 40 min\" oshychrist"
+                        execute console command "scoreboard players set \"&aSanta is flying!\" oshychrist 1"
+
             stop
 
         if arg-1 is "stop":
@@ -206,6 +236,7 @@ command christmas [<text>] [<text>]:
 
             delete {christmas.active}
             delete {christmas.world}
+            execute console command "scoreboard objectives remove oshychrist"
 
             loop {christmas.snow::*}:
                 if block at loop-value is snow:
