@@ -1,0 +1,18 @@
+# Christmas event script by OshyDev
+# Permission: oshychrist.allow
+# Requires Skript and LuckPerms (or another permissions plugin).
+
+command /christmas:
+    permission: oshychrist.allow
+    permission message: &cYou don't have permission to start the Christmas event.
+    trigger:
+        set weather in player's world to snow
+        broadcast ""
+        broadcast "&b&l❄ &f&lCHRISTMAS EVENT &b&l❄"
+        broadcast "&fSanta Claus is coming to the city!"
+        broadcast "&eLet the festive season begin!"
+        broadcast "&b&l❄ &fSnow is falling across the world! &b&l❄"
+        broadcast ""
+        play sound "entity.experience_orb.pickup" at all players
+        send "&aYou started the Christmas event!" to player
+        send "&7Thanks for using my script, &bOshyDev&7!" to console
