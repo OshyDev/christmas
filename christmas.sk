@@ -4,9 +4,8 @@
 
 command christmas:
     permission: oshychrist.allow
-    permission message: &cYou don't have permission to start the Christmas event.
     trigger:
-        set weather to snow in player's world
+        set weather in player's world to storm
         broadcast ""
         broadcast "&b&l❄ &f&lCHRISTMAS EVENT &b&l❄"
         broadcast "&fSanta Claus is coming to the city!"
