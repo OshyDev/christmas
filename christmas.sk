@@ -31,7 +31,23 @@ command christmas [<text>]:
             broadcast "&7Event hosted by &fOshyDev"
             play sound "entity.experience_orb.pickup" at all players
 
-            # Spawn Santa and his reindeer above the host.
+            # Add temporary snow to grass or dirt around the host.
+            loop blocks in radius 8 around player:
+                if loop-block is grass block or dirt or podzol:
+                    set {_snowSpot} to location of loop-block
+                    add 1 to y-coordinate of {_snowSpot}
+                    if block at {_snowSpot} is air:
+                        set block at {_snowSpot} to snow
+                        add {_snowSpot} to {christmas.snow::*}
+
+            # Give each player the custom Santa meeting toast once.
+            loop all players:
+                if {christmas.metSanta::%uuid of loop-player%} is not set:
+                    execute console command "advancement grant %loop-player% only minecraft:story/root"
+                    send title "&cYou met Santa Claus!" with subtitle "&fA Christmas gift awaits" to loop-player
+                    set {christmas.metSanta::%uuid of loop-player%} to true
+
+            # Santa and his reindeer fly overhead as a festive display.
             set {_sleigh} to location of player
             add 15 to y-coordinate of {_sleigh}
             spawn an armor stand at {_sleigh}
@@ -39,9 +55,9 @@ command christmas [<text>]:
             set name of {_santa} to "&c&lSanta Claus"
             set name of {_santa} visible
             set gravity of {_santa} to false
-            equip {_santa} with leather helmet, leather chestplate, leather leggings and leather boots
             set helmet of {_santa} to leather helmet colored red
             set chestplate of {_santa} to leather chestplate colored red
+            add {_santa} to {christmas.entities::*}
 
             loop 4 times:
                 set {_deerSpot} to {_sleigh}
@@ -51,6 +67,7 @@ command christmas [<text>]:
                 set name of last spawned entity to "&6&lSanta's Reindeer"
                 set name of last spawned entity visible
                 set gravity of last spawned entity to false
+                add last spawned entity to {christmas.entities::*}
 
             broadcast "&cSanta Claus: &fHo ho ho!"
             broadcast "&fHost: &bHello Santa Claus! Do you have any gifts?"
@@ -95,7 +112,24 @@ command christmas [<text>]:
 
             delete {christmas.active}
             delete {christmas.world}
+
+            loop {christmas.snow::*}:
+                if block at loop-value is snow:
+                    set block at loop-value to air
+            delete {christmas.snow::*}
+
+            loop {christmas.entities::*}:
+                kill loop-value
+            delete {christmas.entities::*}
+
             broadcast "&cThe Christmas event was stopped by &f%player%&c."
             stop
 
         send "&7Use &f/christmas [start|stop]" to player
+
+on join:
+    if {christmas.active} is true:
+        if {christmas.metSanta::%uuid of player%} is not set:
+            execute console command "advancement grant %player% only minecraft:story/root"
+            send title "&cYou met Santa Claus!" with subtitle "&fA Christmas gift awaits" to player
+            set {christmas.metSanta::%uuid of player%} to true
