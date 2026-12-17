@@ -111,51 +111,13 @@ command christmas [<text>] [<text>]:
                 add last spawned entity to {christmas.entities::*}
                 add last spawned entity to {christmas.reindeer::*}
 
-            # Fly Santa and the reindeer through the sky and circle back.
-            set {_flight} to {_sleigh}
-            loop 40 times:
-                if {christmas.active} is not true:
-                    stop loop
-                add 1 to x-coordinate of {_flight}
-                if {_santa} is set:
-                    teleport {_santa} to {_flight}
-                if {christmas.npcPlugin} is "citizens":
-                    execute player command "citizens:npc moveto %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}% %name of world of {_flight}%"
-                else if {christmas.npcPlugin} is "fancynpcs":
-                    execute console command "fancynpcs:npc move_to OshyChristmasSanta %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}% %name of world of {_flight}%"
-                else if {christmas.npcPlugin} is "znpcs":
-                    execute console command "znpcsplus:npc setlocation oshychristmassanta %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}%"
-                set {_deerNumber} to 0
-                loop {christmas.reindeer::*}:
-                    add 1 to {_deerNumber}
-                    set {_deerFlight} to {_flight}
-                    subtract 2 from z-coordinate of {_deerFlight}
-                    add {_deerNumber} to x-coordinate of {_deerFlight}
-                    teleport loop-value to {_deerFlight}
-                play 3 snowflake particles at {_flight}
-                wait 5 ticks
-            set {_flight} to {_sleigh}
-            loop 40 times:
-                if {christmas.active} is not true:
-                    stop loop
-                subtract 1 from x-coordinate of {_flight}
-                if {_santa} is set:
-                    teleport {_santa} to {_flight}
-                if {christmas.npcPlugin} is "citizens":
-                    execute player command "citizens:npc moveto %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}% %name of world of {_flight}%"
-                else if {christmas.npcPlugin} is "fancynpcs":
-                    execute console command "fancynpcs:npc move_to OshyChristmasSanta %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}% %name of world of {_flight}%"
-                else if {christmas.npcPlugin} is "znpcs":
-                    execute console command "znpcsplus:npc setlocation oshychristmassanta %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}%"
-                set {_deerNumber} to 0
-                loop {christmas.reindeer::*}:
-                    add 1 to {_deerNumber}
-                    set {_deerFlight} to {_flight}
-                    subtract 2 from z-coordinate of {_deerFlight}
-                    add {_deerNumber} to x-coordinate of {_deerFlight}
-                    teleport loop-value to {_deerFlight}
-                play 3 snowflake particles at {_flight}
-                wait 5 ticks
+            # A floating minecart acts as Santa's sleigh.
+            spawn a minecart at {_sleigh}
+            set {_sleighCart} to last spawned entity
+            set name of {_sleighCart} to "&c&lSanta's Sleigh"
+            set name of {_sleighCart} visible
+            set gravity of {_sleighCart} to false
+            add {_sleighCart} to {christmas.entities::*}
 
             broadcast "&cSanta Claus: &fHo ho ho!"
             broadcast "&fHost: &bHello Santa Claus! Do you have any gifts?"
@@ -181,13 +143,60 @@ command christmas [<text>] [<text>]:
                                 give 3 emeralds to loop-player
                             send "&cSanta Claus: &fHo ho ho! Enjoy your Christmas gift!" to loop-player
 
+            # Keep the whole sleigh team flying until the event is stopped.
             while {christmas.active} is true:
-                loop all players:
-                    if world of loop-player is {christmas.world}:
-                        set {_spot} to location of loop-player
-                        add 8 to y-coordinate of {_spot}
-                        play 8 snowflake particles at {_spot}
-                wait 2 seconds
+                set {_flight} to {_sleigh}
+                loop 20 times:
+                    if {christmas.active} is not true:
+                        stop loop
+                    add 2 to x-coordinate of {_flight}
+                    set {_santaFlight} to {_flight}
+                    add 1 to y-coordinate of {_santaFlight}
+                    if {_santa} is set:
+                        teleport {_santa} to {_santaFlight}
+                    teleport {_sleighCart} to {_flight}
+                    if {christmas.npcPlugin} is "citizens":
+                        execute player command "citizens:npc moveto %x-coordinate of {_santaFlight}% %y-coordinate of {_santaFlight}% %z-coordinate of {_santaFlight}% %name of world of {_santaFlight}%"
+                    else if {christmas.npcPlugin} is "fancynpcs":
+                        execute console command "fancynpcs:npc move_to OshyChristmasSanta %x-coordinate of {_santaFlight}% %y-coordinate of {_santaFlight}% %z-coordinate of {_santaFlight}% %name of world of {_santaFlight}%"
+                    else if {christmas.npcPlugin} is "znpcs":
+                        execute console command "znpcsplus:npc setlocation oshychristmassanta %x-coordinate of {_santaFlight}% %y-coordinate of {_santaFlight}% %z-coordinate of {_santaFlight}%"
+                    set {_deerNumber} to 0
+                    loop {christmas.reindeer::*}:
+                        add 1 to {_deerNumber}
+                        set {_deerFlight} to {_flight}
+                        subtract 2 from z-coordinate of {_deerFlight}
+                        add {_deerNumber} to x-coordinate of {_deerFlight}
+                        teleport loop-value to {_deerFlight}
+                    play 8 snowflake particles at {_flight}
+                    wait 10 ticks
+
+                set {_flight} to {_sleigh}
+                loop 20 times:
+                    if {christmas.active} is not true:
+                        stop loop
+                    subtract 2 from x-coordinate of {_flight}
+                    set {_santaFlight} to {_flight}
+                    add 1 to y-coordinate of {_santaFlight}
+                    if {_santa} is set:
+                        teleport {_santa} to {_santaFlight}
+                    teleport {_sleighCart} to {_flight}
+                    if {christmas.npcPlugin} is "citizens":
+                        execute player command "citizens:npc moveto %x-coordinate of {_santaFlight}% %y-coordinate of {_santaFlight}% %z-coordinate of {_santaFlight}% %name of world of {_santaFlight}%"
+                    else if {christmas.npcPlugin} is "fancynpcs":
+                        execute console command "fancynpcs:npc move_to OshyChristmasSanta %x-coordinate of {_santaFlight}% %y-coordinate of {_santaFlight}% %z-coordinate of {_santaFlight}% %name of world of {_santaFlight}%"
+                    else if {christmas.npcPlugin} is "znpcs":
+                        execute console command "znpcsplus:npc setlocation oshychristmassanta %x-coordinate of {_santaFlight}% %y-coordinate of {_santaFlight}% %z-coordinate of {_santaFlight}%"
+                    set {_deerNumber} to 0
+                    loop {christmas.reindeer::*}:
+                        add 1 to {_deerNumber}
+                        set {_deerFlight} to {_flight}
+                        subtract 2 from z-coordinate of {_deerFlight}
+                        add {_deerNumber} to x-coordinate of {_deerFlight}
+                        teleport loop-value to {_deerFlight}
+                    play 8 snowflake particles at {_flight}
+                    wait 10 ticks
+
             stop
 
         if arg-1 is "stop":
