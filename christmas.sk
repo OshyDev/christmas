@@ -15,8 +15,14 @@ command christmas:
         broadcast "&b&l❄ &fSnow is falling across the world! &b&l❄"
         broadcast ""
         play sound "entity.experience_orb.pickup" at all players
+        set {_world} to player's world
+        set {_center} to location of player
         loop all players:
-            if world of loop-player is player's world:
+            if world of loop-player is {_world}:
                 play 80 snowflake particles at loop-player
+        loop blocks in radius 3 around {_center}:
+            if loop-block is air:
+                if block below loop-block is solid:
+                    set loop-block to snow layer
         send "&aYou started the Christmas event!" to player
         send "&7Thanks for using my script, &bOshyDev&7!" to console
