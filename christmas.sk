@@ -79,27 +79,26 @@ command christmas [<text>] [<text>]:
 
             # Create a player NPC using the selected plugin and the Santa skin.
             if {christmas.npcPlugin} is "citizens":
-                execute player command "npc create OshyChristmasSanta --type player"
-                execute player command "npc skin Santa"
+                execute player command "citizens:npc create OshyChristmasSanta --type player"
+                execute player command "citizens:npc skin Santa"
             else if {christmas.npcPlugin} is "fancynpcs":
-                execute player command "npc create OshyChristmasSanta --type player"
-                execute player command "npc skin OshyChristmasSanta Santa"
+                execute player command "fancynpcs:npc create OshyChristmasSanta --type player"
+                execute player command "fancynpcs:npc skin OshyChristmasSanta Santa"
             else if {christmas.npcPlugin} is "znpcs":
-                execute player command "npc create oshychristmassanta player"
-                execute player command "npc skin oshychristmassanta static Santa"
+                execute player command "znpcsplus:npc create oshychristmassanta player"
+                execute player command "znpcsplus:npc skin oshychristmassanta static Santa"
 
-            spawn an armor stand at {_sleigh}
-            set {_santa} to last spawned entity
-            set name of {_santa} to "&c&lSanta Claus"
-            set name of {_santa} visible
-            set gravity of {_santa} to false
-            set {_hat} to leather helmet
-            set color of {_hat} to red
-            set helmet of {_santa} to {_hat}
-            set {_coat} to leather chestplate
-            set color of {_coat} to red
-            set chestplate of {_santa} to {_coat}
-            add {_santa} to {christmas.entities::*}
+            if {christmas.npcPlugin} is not set:
+                spawn an armor stand at {_sleigh}
+                set {_santa} to last spawned entity
+                set name of {_santa} to "&c&lSanta Claus"
+                set name of {_santa} visible
+                set gravity of {_santa} to false
+                set helmet of {_santa} to leather helmet
+                set chestplate of {_santa} to leather chestplate
+                add {_santa} to {christmas.entities::*}
+            else if {christmas.npcPlugin} is "citizens":
+                execute player command "citizens:npc select OshyChristmasSanta"
 
             loop 4 times:
                 set {_deerSpot} to {_sleigh}
@@ -110,22 +109,29 @@ command christmas [<text>] [<text>]:
                 set name of last spawned entity visible
                 set gravity of last spawned entity to false
                 add last spawned entity to {christmas.entities::*}
+                add last spawned entity to {christmas.reindeer::*}
 
-            # Fly the display through the sky and circle back to the host.
+            # Fly Santa and the reindeer through the sky and circle back.
             set {_flight} to {_sleigh}
             loop 40 times:
                 if {christmas.active} is not true:
                     stop loop
                 add 1 to x-coordinate of {_flight}
-                teleport {_santa} to {_flight}
+                if {_santa} is set:
+                    teleport {_santa} to {_flight}
+                if {christmas.npcPlugin} is "citizens":
+                    execute player command "citizens:npc moveto %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}% %name of world of {_flight}%"
+                else if {christmas.npcPlugin} is "fancynpcs":
+                    execute console command "fancynpcs:npc move_to OshyChristmasSanta %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}% %name of world of {_flight}%"
+                else if {christmas.npcPlugin} is "znpcs":
+                    execute console command "znpcsplus:npc setlocation oshychristmassanta %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}%"
                 set {_deerNumber} to 0
-                loop {christmas.entities::*}:
-                    if loop-value is not {_santa}:
-                        add 1 to {_deerNumber}
-                        set {_deerFlight} to {_flight}
-                        subtract 2 from z-coordinate of {_deerFlight}
-                        add {_deerNumber} to x-coordinate of {_deerFlight}
-                        teleport loop-value to {_deerFlight}
+                loop {christmas.reindeer::*}:
+                    add 1 to {_deerNumber}
+                    set {_deerFlight} to {_flight}
+                    subtract 2 from z-coordinate of {_deerFlight}
+                    add {_deerNumber} to x-coordinate of {_deerFlight}
+                    teleport loop-value to {_deerFlight}
                 play 3 snowflake particles at {_flight}
                 wait 5 ticks
             set {_flight} to {_sleigh}
@@ -133,15 +139,21 @@ command christmas [<text>] [<text>]:
                 if {christmas.active} is not true:
                     stop loop
                 subtract 1 from x-coordinate of {_flight}
-                teleport {_santa} to {_flight}
+                if {_santa} is set:
+                    teleport {_santa} to {_flight}
+                if {christmas.npcPlugin} is "citizens":
+                    execute player command "citizens:npc moveto %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}% %name of world of {_flight}%"
+                else if {christmas.npcPlugin} is "fancynpcs":
+                    execute console command "fancynpcs:npc move_to OshyChristmasSanta %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}% %name of world of {_flight}%"
+                else if {christmas.npcPlugin} is "znpcs":
+                    execute console command "znpcsplus:npc setlocation oshychristmassanta %x-coordinate of {_flight}% %y-coordinate of {_flight}% %z-coordinate of {_flight}%"
                 set {_deerNumber} to 0
-                loop {christmas.entities::*}:
-                    if loop-value is not {_santa}:
-                        add 1 to {_deerNumber}
-                        set {_deerFlight} to {_flight}
-                        subtract 2 from z-coordinate of {_deerFlight}
-                        add {_deerNumber} to x-coordinate of {_deerFlight}
-                        teleport loop-value to {_deerFlight}
+                loop {christmas.reindeer::*}:
+                    add 1 to {_deerNumber}
+                    set {_deerFlight} to {_flight}
+                    subtract 2 from z-coordinate of {_deerFlight}
+                    add {_deerNumber} to x-coordinate of {_deerFlight}
+                    teleport loop-value to {_deerFlight}
                 play 3 snowflake particles at {_flight}
                 wait 5 ticks
 
@@ -194,14 +206,15 @@ command christmas [<text>] [<text>]:
             loop {christmas.entities::*}:
                 kill loop-value
             delete {christmas.entities::*}
+            delete {christmas.reindeer::*}
 
             if {christmas.npcPlugin} is "citizens":
-                execute player command "npc select OshyChristmasSanta"
-                execute player command "npc remove"
+                execute player command "citizens:npc select OshyChristmasSanta"
+                execute player command "citizens:npc remove"
             else if {christmas.npcPlugin} is "fancynpcs":
-                execute console command "npc remove OshyChristmasSanta"
+                execute console command "fancynpcs:npc remove OshyChristmasSanta"
             else if {christmas.npcPlugin} is "znpcs":
-                execute console command "npc delete oshychristmassanta"
+                execute console command "znpcsplus:npc delete oshychristmassanta"
 
             broadcast "&cThe Christmas event was stopped by &f%player%&c."
             stop
