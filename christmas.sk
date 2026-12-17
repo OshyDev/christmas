@@ -1,7 +1,7 @@
 # Christmas event by OshyDev
 # Permission: oshychrist.allow
 
-command christmas [<text>]:
+command christmas [<text>] [<text>]:
     executable by: players
     trigger:
         if player doesn't have permission "oshychrist.allow":
@@ -15,6 +15,32 @@ command christmas [<text>]:
                 send "&aStatus: Active" to player
             else:
                 send "&cStatus: Stopped" to player
+            stop
+
+        if arg-1 is "npc":
+            if arg-2 is not set:
+                send "&eChoose an NPC plugin: &f/christmas npc citizens" to player
+                send "&eOptions: &fcitizens, fancynpcs, znpcs" to player
+                stop
+            if arg-2 is "citizens":
+                if plugin "Citizens" is not enabled:
+                    send "&cCitizens is not installed or enabled." to player
+                    stop
+                set {christmas.npcPlugin} to "citizens"
+            else if arg-2 is "fancynpcs":
+                if plugin "FancyNpcs" is not enabled:
+                    send "&cFancyNpcs is not installed or enabled." to player
+                    stop
+                set {christmas.npcPlugin} to "fancynpcs"
+            else if arg-2 is "znpcs":
+                if plugin "ZNPCsPlus" is not enabled:
+                    send "&cZNPCsPlus is not installed or enabled." to player
+                    stop
+                set {christmas.npcPlugin} to "znpcs"
+            else:
+                send "&eUse &f/christmas npc <citizens|fancynpcs|znpcs>" to player
+                stop
+            send "&aSanta NPC plugin set to &f%{christmas.npcPlugin}%&a. Skin: &fSanta" to player
             stop
 
         if arg-1 is "start":
@@ -50,6 +76,18 @@ command christmas [<text>]:
             # Santa wears a red outfit and flies overhead with his reindeer.
             set {_sleigh} to location of player
             add 15 to y-coordinate of {_sleigh}
+
+            # Create a player NPC using the selected plugin and the Santa skin.
+            if {christmas.npcPlugin} is "citizens":
+                execute player command "npc create OshyChristmasSanta --type player"
+                execute player command "npc skin Santa"
+            else if {christmas.npcPlugin} is "fancynpcs":
+                execute player command "npc create OshyChristmasSanta --type player"
+                execute player command "npc skin OshyChristmasSanta Santa"
+            else if {christmas.npcPlugin} is "znpcs":
+                execute player command "npc create oshychristmassanta player"
+                execute player command "npc skin oshychristmassanta static Santa"
+
             spawn an armor stand at {_sleigh}
             set {_santa} to last spawned entity
             set name of {_santa} to "&c&lSanta Claus"
@@ -157,10 +195,18 @@ command christmas [<text>]:
                 kill loop-value
             delete {christmas.entities::*}
 
+            if {christmas.npcPlugin} is "citizens":
+                execute player command "npc select OshyChristmasSanta"
+                execute player command "npc remove"
+            else if {christmas.npcPlugin} is "fancynpcs":
+                execute console command "npc remove OshyChristmasSanta"
+            else if {christmas.npcPlugin} is "znpcs":
+                execute console command "npc delete oshychristmassanta"
+
             broadcast "&cThe Christmas event was stopped by &f%player%&c."
             stop
 
-        send "&7Use &f/christmas [start|stop]" to player
+        send "&7Use &f/christmas [start|stop] &7or &f/christmas npc <plugin>" to player
 
 on join:
     if {christmas.active} is true:
