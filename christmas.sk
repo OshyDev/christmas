@@ -2,27 +2,42 @@
 # Permission: oshychrist.allow
 # Install in plugins/Skript/scripts/christmas.sk
 
-command christmas:
+command christmas <text>:
     executable by: players
     trigger:
         if player doesn't have permission "oshychrist.allow":
             stop
-        set weather in player's world to storm
-        broadcast ""
-        broadcast "&b&l❄ &f&lCHRISTMAS EVENT &b&l❄"
-        broadcast "&fSanta Claus is coming to the city!"
-        broadcast "&eLet the festive season begin!"
-        broadcast "&b&l❄ &fSnow is falling across the world! &b&l❄"
-        broadcast ""
-        play sound "entity.experience_orb.pickup" at all players
-        set {_world} to player's world
-        set {_center} to location of player
-        loop all players:
-            if world of loop-player is {_world}:
-                play 80 snowflake particles at loop-player
-        loop blocks in radius 3 around {_center}:
-            if loop-block is air:
-                if block below loop-block is solid:
-                    set loop-block to snow layer
-        send "&aYou started the Christmas event!" to player
-        send "&7Thanks for using my script, &bOshyDev&7!" to console
+        if arg-1 is "start":
+            if {christmas.active} is true:
+                send "&cThe Christmas event is already running!" to player
+                stop
+            set {christmas.active} to true
+            set {christmas.world} to player's world
+            set weather in player's world to storm
+            broadcast ""
+            broadcast "&b&l❄ &f&lCHRISTMAS EVENT &b&l❄"
+            broadcast "&fSanta Claus is coming to the city!"
+            broadcast "&eThe event was started by &bOshyDev&e!"
+            broadcast "&b&l❄ &fLet it snow! &b&l❄"
+            broadcast ""
+            play sound "entity.experience_orb.pickup" at all players
+            while {christmas.active} is true:
+                loop all players:
+                    if world of loop-player is {christmas.world}:
+                        play 80 snowflake particles at loop-player
+                wait 1 second
+            send "&aThe Christmas event has stopped." to player
+            stop
+        if arg-1 is "stop":
+            if {christmas.active} is not true:
+                send "&cThe Christmas event is not running." to player
+                stop
+            delete {christmas.active}
+            delete {christmas.world}
+            broadcast "&cThe Christmas event has been stopped by &b%player%&c."
+            stop
+        send "&eUsage: &f/christmas <start|stop>"
+
+on join:
+    if {christmas.active} is true:
+        send "&b&l❄ &fThe Christmas event is active! Let it snow! &b&l❄" to player
