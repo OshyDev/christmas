@@ -2,11 +2,11 @@
 # Permission: oshychrist.allow
 # Requires Skript and LuckPerms (or another permissions plugin).
 
-command /christmas:
+command christmas:
     permission: oshychrist.allow
     permission message: &cYou don't have permission to start the Christmas event.
     trigger:
-        set weather in player's world to snow
+        set weather to snow in player's world
         broadcast ""
         broadcast "&b&l❄ &f&lCHRISTMAS EVENT &b&l❄"
         broadcast "&fSanta Claus is coming to the city!"
